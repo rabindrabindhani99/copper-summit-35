@@ -18,6 +18,12 @@ fixes = [
     ("input_text_embedding = model.talker.model.text_embedding(input_text_ids) * text_embedding_mask",
      "input_text_embedding = model.talker.text_projection(model.talker.model.text_embedding(input_text_ids)) * text_embedding_mask"),
     (', log_with="tensorboard"', ""),
+    # checkpoints are made by copying MODEL_PATH as a folder; a Hub id ("Qwen/...") isn't one -> resolve to the local snapshot
+    ("    MODEL_PATH = args.init_model_path\n",
+     "    MODEL_PATH = args.init_model_path\n"
+     "    if not os.path.isdir(MODEL_PATH):\n"
+     "        from huggingface_hub import snapshot_download\n"
+     "        MODEL_PATH = snapshot_download(MODEL_PATH)\n"),
 ]
 bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported() and torch.cuda.get_device_capability()[0] >= 8
 if not bf16:
@@ -33,7 +39,9 @@ if not bf16:
          "    optimizer = AdamW([p for p in qwen3tts.model.parameters() if p.requires_grad], lr=args.lr, weight_decay=0.01)"),
     ]
 for old, new in fixes:
-    if old in s:
+    if new and new in s:  # already applied (some fixes keep the old text as a prefix)
+        print("already ok:", new.strip()[:70])
+    elif old in s:
         s = s.replace(old, new)
         print("patched:  ", old[:70])
     elif (new and new in s) or not new:
