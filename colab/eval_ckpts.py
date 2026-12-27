@@ -134,7 +134,7 @@ def main():
         ckpts = [c for c in ckpts if int(c.rsplit("-", 1)[1]) in keep]
     for ck in ckpts:
         name = os.path.basename(ck)
-        tts = Qwen3TTSModel.from_pretrained(ck, device_map=dev, dtype=torch.bfloat16 if bf16 else torch.float16,
+        tts = Qwen3TTSModel.from_pretrained(ck, device_map=dev, dtype=torch.bfloat16 if bf16 else torch.float32,
                                             attn_implementation="flash_attention_2" if bf16 else "sdpa")
         od = f"{args.out}/eval/{name}"
         os.makedirs(od, exist_ok=True)
