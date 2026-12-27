@@ -18,6 +18,7 @@ import os
 import shutil
 import sys
 
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -63,8 +64,9 @@ def main():
     ap.add_argument("--speaker", default="rabindra")
     ap.add_argument("--epochs", type=int, default=10)
     ap.add_argument("--save_every", type=int, default=2)
-    ap.add_argument("--batch_size", type=int, default=2)
-    ap.add_argument("--accum", type=int, default=4)
+    ap.add_argument("--batch_size", type=int, default=1)
+    ap.add_argument("--accum", type=int, default=8)
+    ap.add_argument("--no_grad_ckpt", action="store_true", help="store activations instead of recomputing (needs more memory)")
     ap.add_argument("--rank", type=int, default=64)
     ap.add_argument("--lr", type=float, default=1e-4, help="LoRA adapters")
     ap.add_argument("--lr_full", type=float, default=1e-5, help="code predictor + codec head")
@@ -96,6 +98,11 @@ def main():
 
     model.requires_grad_(False)
     loras = add_lora(talker.model.layers, args.rank, args.rank)
+    if not args.no_grad_ckpt:
+        # recompute each layer's activations during backward instead of keeping them (state_dict keys unchanged)
+        from torch.utils.checkpoint import checkpoint
+        for layer in talker.model.layers:
+            layer.forward = (lambda f: lambda *a, **k: checkpoint(f, *a, use_reentrant=False, **k))(layer.forward)
     full = list(talker.code_predictor.parameters()) + list(talker.codec_head.parameters())
     for p in full:
         p.requires_grad_(True)
@@ -119,7 +126,7 @@ def main():
             x = x + ce
             for i in range(1, 16):
                 x = x + talker.code_predictor.get_input_embeddings()[i - 1](b["codec_ids"][:, :, i]) * b["codec_mask"].unsqueeze(-1)
-            o = talker(inputs_embeds=x[:, :-1], attention_mask=b["attention_mask"][:, :-1], output_hidden_states=True)
+            o = talker(inputs_embeds=x[:, :-1], attention_mask=b["attention_mask"][:, :-1], output_hidden_states=True, use_cache=False)
             talker_loss = F.cross_entropy(o.logits.flatten(0, 1), b["codec_0_labels"][:, 1:].flatten(), ignore_index=-100)
             h = o.hidden_states[0][-1][b["codec_mask"][:, 1:]]  # hidden state that predicted each frame
             codes = b["codec_ids"][b["codec_mask"]]
