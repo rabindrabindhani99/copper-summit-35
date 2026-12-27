@@ -146,7 +146,9 @@ def main():
 
         if (epoch + 1) % args.save_every == 0 or epoch == args.epochs - 1:
             out_dir = os.path.join(args.out, f"checkpoint-epoch-{epoch}")
-            shutil.copytree(path, out_dir, dirs_exist_ok=True, ignore=shutil.ignore_patterns("model.safetensors"))
+            # skip only the top-level weights (rewritten below); speech_tokenizer/model.safetensors must be copied
+            shutil.copytree(path, out_dir, dirs_exist_ok=True,
+                            ignore=lambda d, names: ["model.safetensors"] if os.path.samefile(d, path) else [])
             c = json.load(open(os.path.join(path, "config.json")))
             c["tts_model_type"] = "custom_voice"
             c["talker_config"]["spk_id"] = {args.speaker: 3000}
