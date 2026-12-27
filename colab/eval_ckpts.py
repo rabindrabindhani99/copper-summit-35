@@ -138,16 +138,20 @@ def main():
                                             attn_implementation="flash_attention_2" if bf16 else "sdpa")
         od = f"{args.out}/eval/{name}"
         os.makedirs(od, exist_ok=True)
-        clips = []
+        clips, runaway = [], []
         for sid, text in SENTENCES.items():
-            wavs, sr = tts.generate_custom_voice(text=text, speaker=args.speaker)
+            cap = int(12.5 * max(5.0, 0.75 * len(text.split())))  # codec runs at 12.5 tokens/s; ~2x normal length
+            wavs, sr = tts.generate_custom_voice(text=text, speaker=args.speaker, max_new_tokens=cap)
             a = np.asarray(wavs[0], dtype=np.float32)
+            if len(a) / sr >= 0.95 * cap / 12.5:
+                runaway.append(sid)
             if sr != SR:
                 import librosa
                 a = librosa.resample(a, orig_sr=sr, target_sr=SR)
             sf.write(f"{od}/{sid}.wav", a, SR)
             clips.append(a)
-        report["ckpts"][name] = score(clips, list(SENTENCES.values()))
+        report["ckpts"][name] = {**score(clips, list(SENTENCES.values())), "runaway": runaway}
+        print(name, "done; runaway:", runaway or "none", flush=True)
         del tts
         torch.cuda.empty_cache()
         json.dump(report, open(f"{args.out}/eval/report.json", "w"), indent=1)
@@ -158,7 +162,7 @@ def main():
     print(hdr)
     for name, c in report["ckpts"].items():
         print(f"{name:20s} sim {c['sim']:.3f} (min {c['sim_min']:.3f})  pron {c['pron']:.3f} (min {c['pron_min']:.2f})  "
-              f"f0 {c['f0']} Hz  spread {c['spread']} st  rate {c['rate']:.2f} w/s  bands {c['bands_vs_real']}")
+              f"f0 {c['f0']} Hz  spread {c['spread']} st  rate {c['rate']:.2f} w/s  bands {c['bands_vs_real']}  runaway {len(c['runaway'])}")
 
 
 if __name__ == "__main__":
