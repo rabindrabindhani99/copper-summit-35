@@ -4,6 +4,13 @@
    through talker.text_projection before adding the codec embeddings; the training script skipped that (it only works
    when both sizes match, as in 1.7B). Training now does the same as inference.
 2. TensorBoard logging off: accelerate refuses log_with="tensorboard" without a logging_dir.
+4. Loss alignment (measured with check_loss.py on the untouched base model; random guessing ~8.0):
+   - the script passes labels that are already shifted to HF's causal-LM loss, which shifts them again, so the talker
+     learned to predict frame t+2 and the sub-talker code group g+1 (base model: 10.1 / 10.3, i.e. worse than random);
+   - the sub-talker got the talker hidden state of the frame itself (which already saw that frame's codes); inference
+     gives it the hidden state that predicted the frame, one position earlier.
+   Fixed: talker 1.73, sub-talker 5.27 on the base model. The sub-talker runs in fp32 (fp16 autocast made it NaN).
+5. SAVE_EVERY=N (env) saves a checkpoint every N epochs and after the last one; each save takes minutes on Colab.
 3. On GPUs without bf16 (T4, compute capability 7.5): fp32 weights + fp16 mixed precision, PyTorch SDPA attention
    instead of flash-attention 2.
 Safe to run more than once.
@@ -24,6 +31,23 @@ fixes = [
      "    if not os.path.isdir(MODEL_PATH):\n"
      "        from huggingface_hub import snapshot_download\n"
      "        MODEL_PATH = snapshot_download(MODEL_PATH)\n"),
+    # 4. loss alignment
+    ("                    labels=codec_0_labels[:, 1:],\n", ""),
+    ("talker_hidden_states = hidden_states[codec_mask[:, :-1]]",
+     "talker_hidden_states = hidden_states[codec_mask[:, 1:]]"),
+    ("                sub_talker_logits, sub_talker_loss = model.talker.forward_sub_talker_finetune(talker_codec_ids, talker_hidden_states)\n"
+     "\n"
+     "                loss = outputs.loss + 0.3 * sub_talker_loss\n",
+     "                with torch.autocast(\"cuda\", enabled=False):\n"
+     "                    sub_talker_logits, _ = model.talker.forward_sub_talker_finetune(talker_codec_ids, talker_hidden_states.float())\n"
+     "                talker_loss = torch.nn.functional.cross_entropy(outputs.logits.float().flatten(0, 1), codec_0_labels[:, 1:].flatten(), ignore_index=-100)\n"
+     "                sub_talker_loss = torch.nn.functional.cross_entropy(sub_talker_logits.float().flatten(0, 1), talker_codec_ids[:, 1:].flatten())\n"
+     "                loss = talker_loss + 0.3 * sub_talker_loss\n"),
+    ('Loss: {loss.item():.4f}")',
+     'Loss: {loss.item():.4f} (talker {talker_loss.item():.3f}, sub {sub_talker_loss.item():.3f})")'),
+    # 5. save every N epochs
+    ("        if accelerator.is_main_process:\n            output_dir",
+     "        if accelerator.is_main_process and ((epoch + 1) % int(os.environ.get(\"SAVE_EVERY\", \"1\")) == 0 or epoch == num_epochs - 1):\n            output_dir"),
 ]
 bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported() and torch.cuda.get_device_capability()[0] >= 8
 if not bf16:
