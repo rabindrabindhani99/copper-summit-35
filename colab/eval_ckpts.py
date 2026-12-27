@@ -127,7 +127,9 @@ def main():
         return row
 
     report = {"real": {**score(held), "f0_ref": round(real_f0, 1), "spread_ref": round(real_spread, 2),
-                       "rate": real_rate}, "bands": BANDS, "ckpts": {}}
+                       "rate": float(real_rate)}, "bands": BANDS, "ckpts": {}}
+    r = report["real"]
+    print(f"REAL held-out | sim {r['sim']:.3f} | f0 {r['f0']} spread {r['spread']} | rate {r['rate']:.2f}", flush=True)
     ckpts = sorted(glob.glob(f"{args.out}/checkpoint-epoch-*"), key=lambda x: int(x.rsplit("-", 1)[1]))
     if args.ckpts:
         keep = {int(c) for c in args.ckpts.split(",")}
@@ -138,7 +140,7 @@ def main():
                                             attn_implementation="flash_attention_2" if bf16 else "sdpa")
         od = f"{args.out}/eval/{name}"
         os.makedirs(od, exist_ok=True)
-        clips, runaway = [], []
+        clips, runaway, tails = [], [], []
         for sid, text in SENTENCES.items():
             cap = int(12.5 * max(5.0, 0.75 * len(text.split())))  # codec runs at 12.5 tokens/s; ~2x normal length
             wavs, sr = tts.generate_custom_voice(text=text, speaker=args.speaker, max_new_tokens=cap)
@@ -148,13 +150,24 @@ def main():
             if sr != SR:
                 import librosa
                 a = librosa.resample(a, orig_sr=sr, target_sr=SR)
+                sr = SR
+            words = asr({"raw": a, "sampling_rate": SR}, return_timestamps="word")["chunks"]
+            n = len(text.split())
+            if words:
+                kept = words[: n + 2]  # the sentence's words (+2 slack); anything after is run-on
+                end = kept[-1]["timestamp"][1] or kept[-1]["timestamp"][0]
+                a = a[: int(min(len(a) / SR, end + 0.25) * SR)]
+            tails.append(round(len(a) / SR, 1))
             sf.write(f"{od}/{sid}.wav", a, SR)
             clips.append(a)
-        report["ckpts"][name] = {**score(clips, list(SENTENCES.values())), "runaway": runaway}
-        print(name, "done; runaway:", runaway or "none", flush=True)
+        report["ckpts"][name] = {**score(clips, list(SENTENCES.values())), "runaway": runaway, "trimmed_len": tails}
+        c = report["ckpts"][name]
+        print(f"{name} done | runaway {len(runaway)}/8 | sim {c['sim']:.3f} | pron {c['pron']:.3f} | f0 {c['f0']} spread {c['spread']} | rate {c['rate']:.2f} | bands {c['bands_vs_real']}", flush=True)
+        for sid, h in zip(SENTENCES, c["heard"]):
+            print(f"   {sid:8s} {h.strip()[:110]}", flush=True)
         del tts
         torch.cuda.empty_cache()
-        json.dump(report, open(f"{args.out}/eval/report.json", "w"), indent=1)
+        json.dump(report, open(f"{args.out}/eval/report.json", "w"), indent=1, default=float)
 
     hdr = "band dB vs real: " + " ".join(f"{lo}-{hi}" for lo, hi in BANDS)
     r = report["real"]
