@@ -25,6 +25,12 @@ if not bf16:
         ('mixed_precision="bf16"', 'mixed_precision="fp16"'),
         ("torch_dtype=torch.bfloat16", "torch_dtype=torch.float32"),
         ('attn_implementation="flash_attention_2"', 'attn_implementation="sdpa"'),
+        # fp32 weights + grads + AdamW states ≈ 14.5 GB = the whole T4. 8-bit AdamW (bitsandbytes) cuts the optimizer
+        # states ~4x; the speaker encoder is only used with .detach(), so freeze it and leave it out of the optimizer.
+        ("from torch.optim import AdamW", "from bitsandbytes.optim import AdamW8bit as AdamW"),
+        ("    optimizer = AdamW(qwen3tts.model.parameters(), lr=args.lr, weight_decay=0.01)",
+         "    qwen3tts.model.speaker_encoder.requires_grad_(False)\n"
+         "    optimizer = AdamW([p for p in qwen3tts.model.parameters() if p.requires_grad], lr=args.lr, weight_decay=0.01)"),
     ]
 for old, new in fixes:
     if old in s:
