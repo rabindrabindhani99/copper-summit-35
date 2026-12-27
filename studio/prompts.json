@@ -1,0 +1,600 @@
+{
+  "sets": [
+    {
+      "id": "quick",
+      "title": "Quick test (≈2 minutes)",
+      "prompts": [
+        {
+          "id": "q001",
+          "text": "Hi, I'm Rabindra, and this is Tech With Rabindra."
+        },
+        {
+          "id": "q002",
+          "text": "Today we'll build a small Android app with Jetpack Compose."
+        },
+        {
+          "id": "q003",
+          "text": "Kotlin coroutines let your app wait without freezing the screen."
+        },
+        {
+          "id": "q004",
+          "text": "Open Android Studio, create a new project, and press Run."
+        },
+        {
+          "id": "q005",
+          "text": "The ViewModel survives configuration changes, like screen rotation."
+        },
+        {
+          "id": "q006",
+          "text": "Does your app crash when the network is slow? Let's fix that."
+        },
+        {
+          "id": "q007",
+          "text": "WorkManager runs background work, even after the phone restarts."
+        },
+        {
+          "id": "q008",
+          "text": "First, add the dependency to your Gradle file. Then sync the project."
+        },
+        {
+          "id": "q009",
+          "text": "A flow is a stream of values, produced one by one."
+        },
+        {
+          "id": "q010",
+          "text": "Wow, that was fast! The list updated instantly."
+        },
+        {
+          "id": "q011",
+          "text": "Remember: StateFlow holds state, SharedFlow broadcasts values."
+        },
+        {
+          "id": "q012",
+          "text": "This feature isn't available on every phone, so check your device first."
+        },
+        {
+          "id": "q013",
+          "text": "We have three steps: build it, transform it, and collect it."
+        },
+        {
+          "id": "q014",
+          "text": "Twenty one point five degrees. Nine thirty in the morning. Version two point eleven."
+        },
+        {
+          "id": "q015",
+          "text": "Why does this happen? Because the main thread is blocked."
+        },
+        {
+          "id": "q016",
+          "text": "Tap the button, wait two seconds, and watch the spinner keep turning."
+        },
+        {
+          "id": "q017",
+          "text": "Room is a database library that sits on top of SQLite."
+        },
+        {
+          "id": "q018",
+          "text": "Should we use LiveData or StateFlow? It depends on your project."
+        },
+        {
+          "id": "q019",
+          "text": "Recompose, remember, rememberSaveable, LazyColumn, and Modifier."
+        },
+        {
+          "id": "q020",
+          "text": "Thank you for watching. Follow for more Android in one minute."
+        },
+        {
+          "id": "q021",
+          "text": "The quick brown fox jumps over the lazy dog near the river bank."
+        },
+        {
+          "id": "q022",
+          "text": "She sells fresh juice, cheese, and thick vegetable soup on Thursdays."
+        },
+        {
+          "id": "q023",
+          "text": "Judge the edge of each shape, then measure the azure zigzag twice."
+        },
+        {
+          "id": "q024",
+          "text": "Oh no, the build failed! Let's read the error message together."
+        },
+        {
+          "id": "q025",
+          "text": "Okay, let's get started."
+        }
+      ]
+    },
+    {
+      "id": "full1",
+      "title": "Full voice · part 1",
+      "prompts": [
+        {
+          "id": "f001",
+          "text": "Welcome back to Tech With Rabindra."
+        },
+        {
+          "id": "f002",
+          "text": "In this video, you'll learn how to write clean Kotlin code."
+        },
+        {
+          "id": "f003",
+          "text": "Let's start with the basics, and then build something real."
+        },
+        {
+          "id": "f004",
+          "text": "Here's the full project, tested on a real emulator."
+        },
+        {
+          "id": "f005",
+          "text": "Make sure you're using the latest stable version of Android Studio."
+        },
+        {
+          "id": "f006",
+          "text": "If you're new to Compose, watch the beginner tutorial first."
+        },
+        {
+          "id": "f007",
+          "text": "Pause the video here if you want to type along."
+        },
+        {
+          "id": "f008",
+          "text": "Let me show you what happens when we run it."
+        },
+        {
+          "id": "f009",
+          "text": "That's it. Your first screen is ready."
+        },
+        {
+          "id": "f010",
+          "text": "See you in the next one. Keep building."
+        },
+        {
+          "id": "f011",
+          "text": "Save this video so you can come back to it later."
+        },
+        {
+          "id": "f012",
+          "text": "Drop your questions in the comments, and I'll answer them."
+        },
+        {
+          "id": "f013",
+          "text": "Before we write any code, let's understand the problem."
+        },
+        {
+          "id": "f014",
+          "text": "This is the most common mistake beginners make."
+        },
+        {
+          "id": "f015",
+          "text": "Notice how the screen stays smooth the whole time."
+        },
+        {
+          "id": "f016",
+          "text": "Now let's compare the two approaches side by side."
+        },
+        {
+          "id": "f017",
+          "text": "The source code is in the description below."
+        },
+        {
+          "id": "f018",
+          "text": "Step one: create the data class. Step two: write the function."
+        },
+        {
+          "id": "f019",
+          "text": "Here's a quick tip that will save you hours of debugging."
+        },
+        {
+          "id": "f020",
+          "text": "Let's test it again, this time with the network turned off."
+        },
+        {
+          "id": "f021",
+          "text": "Kotlin, Java, Gradle, and the Android SDK."
+        },
+        {
+          "id": "f022",
+          "text": "Jetpack Compose replaces XML layouts with Kotlin functions."
+        },
+        {
+          "id": "f023",
+          "text": "A composable function describes what the UI should look like."
+        },
+        {
+          "id": "f024",
+          "text": "Use a Column for vertical layouts and a Row for horizontal ones."
+        },
+        {
+          "id": "f025",
+          "text": "The Modifier controls size, padding, background, and clicks."
+        },
+        {
+          "id": "f026",
+          "text": "Order matters: padding before background gives a different result."
+        },
+        {
+          "id": "f027",
+          "text": "State in Compose triggers recomposition when it changes."
+        },
+        {
+          "id": "f028",
+          "text": "Use remember to keep a value across recompositions."
+        },
+        {
+          "id": "f029",
+          "text": "rememberSaveable keeps the value even after rotation."
+        },
+        {
+          "id": "f030",
+          "text": "LazyColumn only composes the items that are visible on screen."
+        },
+        {
+          "id": "f031",
+          "text": "A suspend function can pause without blocking the thread."
+        },
+        {
+          "id": "f032",
+          "text": "Use withContext and Dispatchers dot I O for blocking work."
+        },
+        {
+          "id": "f033",
+          "text": "viewModelScope cancels its coroutines when the ViewModel is cleared."
+        },
+        {
+          "id": "f034",
+          "text": "Cancellation is cooperative, so check isActive in long loops."
+        },
+        {
+          "id": "f035",
+          "text": "collectAsStateWithLifecycle stops collecting when the app is stopped."
+        },
+        {
+          "id": "f036",
+          "text": "A RecyclerView needs an adapter, a ViewHolder, and a layout manager."
+        },
+        {
+          "id": "f037",
+          "text": "ListAdapter uses DiffUtil to update only the rows that changed."
+        },
+        {
+          "id": "f038",
+          "text": "View binding generates a class for every XML layout."
+        },
+        {
+          "id": "f039",
+          "text": "Hilt gives you dependency injection with very little setup."
+        },
+        {
+          "id": "f040",
+          "text": "Navigation Compose moves between screens with a NavHost."
+        },
+        {
+          "id": "f041",
+          "text": "Retrofit turns an HTTP API into a Kotlin interface."
+        },
+        {
+          "id": "f042",
+          "text": "Kotlin Multiplatform shares code between Android and iOS."
+        },
+        {
+          "id": "f043",
+          "text": "The Android emulator runs on your computer like a real phone."
+        },
+        {
+          "id": "f044",
+          "text": "Enable developer options, then turn on USB debugging."
+        },
+        {
+          "id": "f045",
+          "text": "Logcat shows every message your app prints while it runs."
+        },
+        {
+          "id": "f046",
+          "text": "The APK is built, signed, and installed on the device."
+        },
+        {
+          "id": "f047",
+          "text": "Use a data class when you only need to hold values."
+        },
+        {
+          "id": "f048",
+          "text": "A sealed interface makes your when expression exhaustive."
+        },
+        {
+          "id": "f049",
+          "text": "Extension functions add new behaviour without changing the class."
+        },
+        {
+          "id": "f050",
+          "text": "Null safety means the compiler protects you from crashes."
+        },
+        {
+          "id": "f051",
+          "text": "let, apply, also, run, and with are the scope functions."
+        },
+        {
+          "id": "f052",
+          "text": "The lambda captures the variable from the outer scope."
+        },
+        {
+          "id": "f053",
+          "text": "Generics let one function work with many types."
+        },
+        {
+          "id": "f054",
+          "text": "An interface defines what a class can do, not how."
+        },
+        {
+          "id": "f055",
+          "text": "Use val by default, and var only when the value must change."
+        },
+        {
+          "id": "f056",
+          "text": "The build dot gradle dot k t s file holds your dependencies."
+        },
+        {
+          "id": "f057",
+          "text": "Sync the project, clean the build, and run it again."
+        },
+        {
+          "id": "f058",
+          "text": "Material Three gives you modern colours and components."
+        },
+        {
+          "id": "f059",
+          "text": "Dark theme support comes almost for free in Compose."
+        },
+        {
+          "id": "f060",
+          "text": "The preview shows your composable without running the app."
+        },
+        {
+          "id": "f061",
+          "text": "Artificial intelligence is changing how we write software."
+        },
+        {
+          "id": "f062",
+          "text": "A large language model predicts the next word in a sentence."
+        },
+        {
+          "id": "f063",
+          "text": "On-device AI runs directly on the phone, without the cloud."
+        },
+        {
+          "id": "f064",
+          "text": "Gemini Nano is only available on certain supported devices."
+        },
+        {
+          "id": "f065",
+          "text": "Always check the official documentation for device support."
+        },
+        {
+          "id": "f066",
+          "text": "Prompts work best when they are clear and specific."
+        },
+        {
+          "id": "f067",
+          "text": "One, two, three, four, five, six, seven, eight, nine, ten."
+        },
+        {
+          "id": "f068",
+          "text": "Eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen."
+        },
+        {
+          "id": "f069",
+          "text": "Twenty, thirty, forty, fifty, sixty, seventy, eighty, ninety, one hundred."
+        },
+        {
+          "id": "f070",
+          "text": "One thousand two hundred and one followers."
+        },
+        {
+          "id": "f071",
+          "text": "Android fifteen, API level thirty five, and Kotlin two point four."
+        },
+        {
+          "id": "f072",
+          "text": "It takes about two seconds to load, and one second to update."
+        },
+        {
+          "id": "f073",
+          "text": "The video is under sixty seconds long."
+        },
+        {
+          "id": "f074",
+          "text": "Version one point eleven point zero is the latest stable release."
+        },
+        {
+          "id": "f075",
+          "text": "On the twenty seventh of December, two thousand twenty six."
+        },
+        {
+          "id": "f076",
+          "text": "Zero, minus nine hundred ninety nine, and twenty two point six."
+        },
+        {
+          "id": "f077",
+          "text": "Three point one four, fifty percent, and ten times faster."
+        },
+        {
+          "id": "f078",
+          "text": "Press Command, Shift, and A at the same time."
+        },
+        {
+          "id": "f079",
+          "text": "Have you ever wondered why your app freezes?"
+        },
+        {
+          "id": "f080",
+          "text": "What happens if the user rotates the screen right now?"
+        },
+        {
+          "id": "f081",
+          "text": "Is this the best way to do it? Not always."
+        },
+        {
+          "id": "f082",
+          "text": "Can we make it even simpler? Yes, we can."
+        },
+        {
+          "id": "f083",
+          "text": "Which one should you choose for your next project?"
+        },
+        {
+          "id": "f084",
+          "text": "That's amazing! It worked on the very first try."
+        },
+        {
+          "id": "f085",
+          "text": "Hmm, that's strange. The value didn't change."
+        },
+        {
+          "id": "f086",
+          "text": "Don't worry, this part confuses everyone at first."
+        },
+        {
+          "id": "f087",
+          "text": "Great job! You've just built your first coroutine."
+        },
+        {
+          "id": "f088",
+          "text": "Careful here. This line runs on the main thread."
+        },
+        {
+          "id": "f089",
+          "text": "Honestly, I wish someone had told me this earlier."
+        },
+        {
+          "id": "f090",
+          "text": "Seriously, stop using global variables for state."
+        },
+        {
+          "id": "f091",
+          "text": "Yes! The test passed. All three tests are green."
+        },
+        {
+          "id": "f092",
+          "text": "Wait a second. Let's look at this more closely."
+        },
+        {
+          "id": "f093",
+          "text": "Perfect. Now everything is in sync."
+        },
+        {
+          "id": "f094",
+          "text": "The thirsty thief thought through three thousand thin threads."
+        },
+        {
+          "id": "f095",
+          "text": "Measure the treasure, then share the pleasure with your neighbour."
+        },
+        {
+          "id": "f096",
+          "text": "Bright yellow jelly jars sat on the shelf beside the window."
+        },
+        {
+          "id": "f097",
+          "text": "Choose the cheapest watch, and check the change twice."
+        },
+        {
+          "id": "f098",
+          "text": "A vivid violet van moved over the long wavy road."
+        },
+        {
+          "id": "f099",
+          "text": "Sixty six thick sticks were stacked beside the old shed."
+        },
+        {
+          "id": "f100",
+          "text": "Usually, the unusual vision of the azure sky is quite pleasing."
+        },
+        {
+          "id": "f101",
+          "text": "Please pass the pepper, the paper plates, and the purple pens."
+        },
+        {
+          "id": "f102",
+          "text": "Good food, cool pools, and smooth blue boots in June."
+        },
+        {
+          "id": "f103",
+          "text": "Every evening, eight eager engineers eat early dinner."
+        },
+        {
+          "id": "f104",
+          "text": "Quietly, the queen requested quick, quality answers."
+        },
+        {
+          "id": "f105",
+          "text": "Whose shoes are these, and why are they wet?"
+        },
+        {
+          "id": "f106",
+          "text": "The bridge is long, the edge is sharp, and the hedge is green."
+        },
+        {
+          "id": "f107",
+          "text": "Thank you, thanks a lot, and thanks again for the feedback."
+        },
+        {
+          "id": "f108",
+          "text": "Rhythm, myth, gym, and system all use the letter y."
+        },
+        {
+          "id": "f109",
+          "text": "Hello, how are you? I'm fine, thank you. And you?"
+        },
+        {
+          "id": "f110",
+          "text": "Oil, boy, toy, and royal joy in the noisy voice."
+        },
+        {
+          "id": "f111",
+          "text": "Our house is about a mile south of the town hall."
+        },
+        {
+          "id": "f112",
+          "text": "Buy five white kites tonight, and fly them high."
+        },
+        {
+          "id": "f113",
+          "text": "Play the game again, but wait for the rain to stop."
+        },
+        {
+          "id": "f114",
+          "text": "When you tap the button, the app starts loading data in the background, and the spinner keeps turning."
+        },
+        {
+          "id": "f115",
+          "text": "If the user leaves the screen, the work is cancelled automatically, so you don't waste battery or memory."
+        },
+        {
+          "id": "f116",
+          "text": "In this example, the repository talks to the network, and the ViewModel exposes the result to the UI."
+        },
+        {
+          "id": "f117",
+          "text": "The list shows every item you add, and it remembers them even after you close the app."
+        },
+        {
+          "id": "f118",
+          "text": "We'll write the code step by step, run it on the emulator, and check every result together."
+        },
+        {
+          "id": "f119",
+          "text": "Not every phone supports this feature, so always check the device requirements before you promise anything."
+        },
+        {
+          "id": "f120",
+          "text": "Once you understand this pattern, you'll see it in almost every modern Android app."
+        },
+        {
+          "id": "f121",
+          "text": "Let's quickly recap what we learned today, and then I'll show you what's coming next."
+        }
+      ]
+    }
+  ]
+}

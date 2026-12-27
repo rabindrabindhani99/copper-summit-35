@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voice Studio · Tech With Rabindra</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#0B1020; --panel:#141D3D; --panel2:#1C2750; --text:#E6EAFF; --muted:#8C96BE; --green:#3DDC84; --red:#FF5A6A; --orange:#FFB547; --blue:#4F8CFF; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:14px 24px; border-bottom:1px solid #ffffff14; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0 12px 0 0; }
+  select, button { font:inherit; color:var(--text); background:var(--panel2); border:1px solid #ffffff22; border-radius:10px; padding:8px 12px; }
+  button { cursor:pointer; font-weight:700; }
+  button:disabled { opacity:.35; cursor:default; }
+  button.primary { background:var(--green); color:#062012; border-color:transparent; }
+  button.rec { background:var(--red); color:#fff; border-color:transparent; }
+  main { display:grid; grid-template-columns: 1fr 320px; gap:20px; padding:20px 24px; max-width:1300px; margin:0 auto; }
+  .card { background:var(--panel); border:1px solid #ffffff14; border-radius:18px; padding:22px; }
+  #prompt { font-size:38px; font-weight:800; line-height:1.25; min-height:150px; margin:8px 0 18px; letter-spacing:-.3px; }
+  .meta { color:var(--muted); font-size:14px; display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
+  .controls { display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; }
+  .controls button { padding:14px 22px; font-size:18px; border-radius:14px; }
+  kbd { font:12px ui-monospace, monospace; background:#ffffff1a; border-radius:5px; padding:1px 6px; margin-left:6px; color:var(--muted); }
+  #meter { height:16px; background:#0006; border-radius:8px; overflow:hidden; margin:18px 0 6px; position:relative; }
+  #meterFill { height:100%; width:0; background:linear-gradient(90deg, var(--green), var(--orange) 80%, var(--red)); transition:width .05s; }
+  #status { min-height:26px; font-weight:700; margin-top:10px; }
+  .ok { color:var(--green); } .warn { color:var(--orange); } .bad { color:var(--red); }
+  #list { max-height:62vh; overflow:auto; margin-top:10px; }
+  #list div { padding:7px 10px; border-radius:8px; cursor:pointer; font-size:14px; display:flex; gap:8px; color:var(--muted); }
+  #list div:hover { background:#ffffff0d; }
+  #list div.cur { background:var(--panel2); color:var(--text); }
+  #list .dot { width:10px; height:10px; border-radius:5px; margin-top:6px; flex:none; background:#ffffff22; }
+  #list .done .dot { background:var(--green); }
+  #check { margin-bottom:20px; }
+  #checkOut { margin-top:10px; font-size:15px; }
+  #checkOut div { margin:3px 0; }
+  .tips { color:var(--muted); font-size:14px; margin-top:16px; }
+  .tips li { margin:3px 0; }
+  progress { width:100%; height:10px; accent-color: var(--green); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎙️ Voice Studio</h1>
+  <label>Set <select id="setSel"></select></label>
+  <label>Microphone <select id="devSel"><option>(allow microphone access)</option></select></label>
+  <span id="srInfo" class="meta"></span>
+</header>
+
+<div id="banner" style="display:none;margin:14px 24px 0;padding:14px 18px;border-radius:12px;background:#4A1520;border:1px solid var(--red);font-weight:700"></div>
+<main>
+  <section>
+    <div class="card" id="check">
+      <b>1 · Mic check</b> <span class="meta">(do this once per session, and whenever you change the microphone)</span>
+      <div class="controls"><button id="checkBtn">Run mic check (5 s)</button></div>
+      <div id="checkOut" class="meta">Stay silent for the first 2 seconds, then say: <i>"Testing one, two, three. This is my real voice."</i></div>
+    </div>
+
+    <div class="card">
+      <div class="meta"><b style="color:var(--text)">2 · Record</b> <span id="pos"></span> <span id="saved"></span></div>
+      <div id="prompt">Loading…</div>
+      <div id="meter"><div id="meterFill"></div></div>
+      <div class="meta"><span>Level</span><span id="peakInfo"></span></div>
+      <div class="controls">
+        <button id="recBtn" class="rec">● Record<kbd>Space</kbd></button>
+        <button id="playBtn" disabled>▶ Play<kbd>P</kbd></button>
+        <button id="redoBtn" disabled>↺ Re-record<kbd>R</kbd></button>
+        <button id="saveBtn" class="primary" disabled>✓ Save &amp; next<kbd>Enter</kbd></button>
+      </div>
+      <div class="controls">
+        <button id="prevBtn">← Previous</button>
+        <button id="nextBtn">Next →</button>
+        <button id="skipBtn">Next unrecorded ⇥</button>
+      </div>
+      <div id="status"></div>
+      <ul class="tips">
+        <li>Press <b>Space</b>, wait half a second, read the sentence naturally (like you'd explain it to a friend), wait half a second, press <b>Space</b>.</li>
+        <li>Listen with <b>P</b>. Not happy? <b>R</b> records it again. Happy? <b>Enter</b> saves it and moves on.</li>
+        <li>Keep the same distance from the mic, the same energy and the same speed every session. Take a break every 15–20 minutes and drink water.</li>
+        <li>Mistake in the middle? Just re-record the whole sentence.</li>
+        <li>Clipping warnings? Lower the input level in <b>System Settings → Sound → Input</b>, or sit a little further back.</li>
+      </ul>
+    </div>
+  </section>
+
+  <aside class="card">
+    <b>Progress</b>
+    <progress id="prog" value="0" max="1"></progress>
+    <div id="list"></div>
+  </aside>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const state = { sets: [], set: null, idx: 0, recorded: new Set(), take: null, takeUrl: null, recording: false, chunks: [], peak: 0 };
+let ctx, stream, source, worklet, analyser, audioEl = new Audio();
+
+// ---------- audio graph ----------
+const WORKLET = `
+class Tap extends AudioWorkletProcessor {
+  process(inputs) { const ch = inputs[0][0]; if (ch) this.port.postMessage(ch.slice(0)); return true; }
+}
+registerProcessor("tap", Tap);`;
+
+async function openMic(deviceId) {
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  if (ctx) await ctx.close();
+  stream = await navigator.mediaDevices.getUserMedia({ audio: {
+    deviceId: deviceId ? { exact: deviceId } : undefined, channelCount: 1,
+    echoCancellation: false, noiseSuppression: false, autoGainControl: false } });  // raw, natural voice
+  ctx = new AudioContext();
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" })));
+  source = ctx.createMediaStreamSource(stream);
+  worklet = new AudioWorkletNode(ctx, "tap");
+  analyser = ctx.createAnalyser(); analyser.fftSize = 4096;
+  source.connect(worklet); source.connect(analyser);
+  // keep the last ~0.5 s even when not recording, so a take starts a little before Space was pressed
+  state.ring = []; state.ringLen = 0;
+  worklet.port.onmessage = (e) => {
+    if (state.recording) { state.chunks.push(e.data); return; }
+    state.ring.push(e.data); state.ringLen += e.data.length;
+    while (state.ring.length && state.ringLen - state.ring[0].length > ctx.sampleRate * 0.5) state.ringLen -= state.ring.shift().length;
+  };
+  const tr = stream.getAudioTracks()[0], st = tr.getSettings();
+  $("srInfo").textContent = `${tr.label || "microphone"} · ${ctx.sampleRate} Hz` + (st.sampleRate && st.sampleRate !== ctx.sampleRate ? ` (device ${st.sampleRate} Hz)` : "");
+  const rate = Math.min(ctx.sampleRate, st.sampleRate || ctx.sampleRate);
+  const bt = /bluetooth|airpods|hands-?free|headset|buds|hfp/i.test(tr.label);
+  $("banner").style.display = rate <= 24000 || bt ? "block" : "none";
+  $("banner").innerHTML = rate <= 24000
+    ? `✘ This microphone is in low-quality call mode (${rate} Hz). Recordings will sound like a phone call. Choose <b>MacBook … Microphone</b> in the Microphone menu.`
+    : bt ? `● Bluetooth microphone selected. Run the mic check; if it says narrowband, switch to the MacBook microphone.` : "";
+  await listDevices(st.deviceId);
+  meterLoop();
+}
+
+async function listDevices(current) {
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+  $("devSel").innerHTML = devs.map((d) => `<option value="${d.deviceId}" ${d.deviceId === current ? "selected" : ""}>${d.label || "microphone"}</option>`).join("");
+}
+
+function meterLoop() {
+  const buf = new Float32Array(analyser.fftSize);
+  const tick = () => {
+    if (!analyser) return;
+    analyser.getFloatTimeDomainData(buf);
+    let p = 0; for (const v of buf) p = Math.max(p, Math.abs(v));
+    $("meterFill").style.width = Math.min(100, (Math.max(-60, 20 * Math.log10(p + 1e-9)) + 60) / 60 * 100) + "%";
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+// ---------- WAV ----------
+function concat(chunks) {
+  const n = chunks.reduce((a, c) => a + c.length, 0), out = new Float32Array(n);
+  let o = 0; for (const c of chunks) { out.set(c, o); o += c.length; }
+  return out;
+}
+function wav(samples, rate) {
+  const b = new ArrayBuffer(44 + samples.length * 2), v = new DataView(b);
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); w(8, "WAVE"); w(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i++) { const s = Math.max(-1, Math.min(1, samples[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+  return new Blob([b], { type: "audio/wav" });
+}
+const db = (x) => (20 * Math.log10(x + 1e-9)).toFixed(1);
+
+// ---------- mic check ----------
+$("checkBtn").onclick = async () => {
+  if (!ctx) return;
+  const out = $("checkOut"), rate = ctx.sampleRate;
+  out.innerHTML = `<b class="warn">Stay silent…</b>`;
+  state.chunks = []; state.recording = true;
+  const spec = new Float32Array(analyser.frequencyBinCount), acc = new Float64Array(analyser.frequencyBinCount);
+  const t0 = performance.now();
+  await new Promise((done) => {
+    const loop = () => {
+      const t = performance.now() - t0;
+      if (t > 2000) { out.innerHTML = `<b class="ok">Now speak: "Testing one, two, three. This is my real voice."</b>`;
+        analyser.getFloatFrequencyData(spec); for (let i = 0; i < spec.length; i++) acc[i] += Math.pow(10, spec[i] / 10); }
+      if (t < 5000) requestAnimationFrame(loop); else done();
+    };
+    loop();
+  });
+  state.recording = false;
+  const s = concat(state.chunks), silentN = Math.floor(rate * 1.6);
+  let ns = 0; for (let i = Math.floor(rate * 0.3); i < silentN; i++) ns += s[i] * s[i];
+  const noise = Math.sqrt(ns / Math.max(1, silentN - rate * 0.3));
+  let pk = 0; for (let i = silentN; i < s.length; i++) pk = Math.max(pk, Math.abs(s[i]));
+  const hz = (i) => i * rate / analyser.fftSize;
+  // bandwidth: 8–16 kHz band level relative to the 2–4 kHz band (call-mode audio has nothing above 8 kHz)
+  let mid = 0, high = 0; for (let i = 0; i < acc.length; i++) { const h = hz(i); if (h >= 2000 && h < 4000) mid += acc[i]; if (h >= 8000 && h < 16000) high += acc[i]; }
+  const hiRel = 10 * Math.log10((high + 1e-20) / (mid + 1e-20));
+  const narrow = rate <= 16000 || hiRel < -55;
+  const label = stream.getAudioTracks()[0].label;
+  const bt = /bluetooth|airpods|hands-?free|headset|buds|hfp/i.test(label);
+  const lines = [];
+  lines.push(`<div>Microphone: <b>${label}</b> · ${rate} Hz</div>`);
+  lines.push(noise < 0.003 ? `<div class="ok">✔ Room noise ${db(noise)} dBFS: very quiet</div>` : noise < 0.01 ? `<div class="warn">● Room noise ${db(noise)} dBFS: OK, a little background noise</div>` : `<div class="bad">✘ Room noise ${db(noise)} dBFS: too noisy</div>`);
+  lines.push(pk > 0.97 ? `<div class="bad">✘ Voice peak ${db(pk)} dBFS: clipping. Move a little further from the mic.</div>` : pk < 0.08 ? `<div class="warn">● Voice peak ${db(pk)} dBFS: quiet. Move closer or speak a bit louder.</div>` : `<div class="ok">✔ Voice peak ${db(pk)} dBFS: good level</div>`);
+  lines.push(narrow ? `<div class="bad">✘ Narrowband audio (8–16 kHz band ${hiRel.toFixed(0)} dB below 2–4 kHz). This is the phone-call mode of Bluetooth mics: not good enough for a voice model. Try the MacBook built-in microphone.</div>` : `<div class="ok">✔ Full-band audio (8–16 kHz band ${hiRel.toFixed(0)} dB relative to 2–4 kHz)</div>`);
+  if (bt && !narrow) lines.push(`<div class="warn">● Bluetooth device detected, but the sound is full-band. OK to use; keep it for every session.</div>`);
+  out.innerHTML = lines.join("") + `<div class="controls"><button id="checkPlay">▶ Hear the check</button></div>`;
+  const url = URL.createObjectURL(wav(s, rate));
+  $("checkPlay").onclick = () => { audioEl.src = url; audioEl.play(); };
+};
+
+// ---------- recording flow ----------
+const cur = () => state.set.prompts[state.idx];
+function setStatus(html, cls = "") { $("status").className = cls; $("status").innerHTML = html; }
+
+function render() {
+  const p = cur(), done = state.recorded.has(p.id);
+  $("prompt").textContent = p.text;
+  $("pos").textContent = `${state.idx + 1} / ${state.set.prompts.length}`;
+  $("saved").innerHTML = done ? `<span class="ok">✓ saved</span>` : "";
+  $("prog").max = state.set.prompts.length; $("prog").value = state.recorded.size;
+  $("recBtn").textContent = state.recording ? "■ Stop" : "● Record"; $("recBtn").insertAdjacentHTML("beforeend", "<kbd>Space</kbd>");
+  $("playBtn").disabled = state.recording || !(state.take || done);
+  $("redoBtn").disabled = state.recording || !(state.take || done);
+  $("saveBtn").disabled = state.recording || !state.take;
+  $("prevBtn").disabled = state.recording || state.idx === 0;
+  $("nextBtn").disabled = state.recording || state.idx === state.set.prompts.length - 1;
+  $("list").innerHTML = state.set.prompts.map((q, i) => `<div data-i="${i}" class="${i === state.idx ? "cur" : ""} ${state.recorded.has(q.id) ? "done" : ""}"><span class="dot"></span>${q.text}</div>`).join("");
+  $("list").querySelector(".cur")?.scrollIntoView({ block: "nearest" });
+}
+
+function go(i) {
+  if (state.recording) return;
+  if (state.take && !state.leaveArmed) {  // first press only warns, so an unsaved take is never lost by accident
+    state.leaveArmed = true;
+    return setStatus("You have an unsaved take: <b>Enter</b> saves it, <b>P</b> plays it. Press the same key again to discard it and move.", "warn");
+  }
+  state.leaveArmed = false;
+  state.idx = Math.max(0, Math.min(state.set.prompts.length - 1, i));
+  state.take = null; setStatus(""); $("peakInfo").textContent = ""; render();
+}
+
+function startRec() {
+  if (!ctx) return;
+  audioEl.pause();
+  state.chunks = [...(state.ring || [])]; state.ring = []; state.ringLen = 0; state.recording = true; state.take = null;
+  setStatus("● Recording… read the sentence, then press Space.", "bad"); render();
+}
+function stopRec() {
+  state.recording = false;
+  const s = concat(state.chunks), rate = ctx.sampleRate, dur = s.length / rate;
+  let pk = 0; for (const v of s) pk = Math.max(pk, Math.abs(v));
+  state.take = { samples: s, rate, blob: wav(s, rate), clipped: pk > 0.97 }; state.leaveArmed = false; state.clipArmed = false;
+  $("peakInfo").textContent = `take: ${dur.toFixed(1)} s · peak ${db(pk)} dBFS`;
+  if (pk > 0.97) setStatus("⚠ Clipping (too loud). Press R to record again, a little further from the mic.", "bad");
+  else if (pk < 0.06) setStatus("⚠ Very quiet take. Press R and speak a bit louder or closer.", "warn");
+  else if (dur < 0.8) setStatus("⚠ Very short take. Did you press Space too early?", "warn");
+  else setStatus("Take ready: <b>P</b> to listen · <b>R</b> to re-record · <b>Enter</b> to save &amp; go next.", "ok");
+  render();
+}
+function play() {
+  if (state.recording) return;
+  if (state.take) { if (state.takeUrl) URL.revokeObjectURL(state.takeUrl); state.takeUrl = URL.createObjectURL(state.take.blob); audioEl.src = state.takeUrl; }
+  else if (state.recorded.has(cur().id)) audioEl.src = `/api/take?set=${state.set.id}&id=${cur().id}&t=${Date.now()}`;
+  else return;
+  audioEl.currentTime = 0; audioEl.play();
+}
+function redo() { if (state.recording) return; state.take = null; startRec(); }
+async function save() {
+  if (!state.take || state.recording) return;
+  if (state.take.clipped && !state.clipArmed) {
+    state.clipArmed = true;
+    return setStatus("⚠ This take clips (distorted). Press <b>R</b> to record it again, or <b>Enter</b> once more to save it anyway.", "bad");
+  }
+  setStatus("Saving…");
+  const r = await fetch(`/api/save?set=${state.set.id}&id=${cur().id}`, { method: "POST", body: state.take.blob });
+  const j = await r.json();
+  if (!r.ok) return setStatus("✘ Could not save: " + (j.error || r.status), "bad");
+  state.recorded = new Set(j.recorded); state.take = null; state.leaveArmed = false;
+  setStatus("✓ Saved.", "ok");
+  const next = state.set.prompts.findIndex((q, i) => i > state.idx && !state.recorded.has(q.id));
+  if (next >= 0) go(next); else if (state.idx < state.set.prompts.length - 1) go(state.idx + 1);
+  else { render(); setStatus(state.recorded.size === state.set.prompts.length ? "🎉 This set is complete. Great work!" : "✓ Saved. Some sentences above are still unrecorded.", "ok"); }
+}
+
+$("recBtn").onclick = () => (state.recording ? stopRec() : startRec());
+$("playBtn").onclick = play;
+$("redoBtn").onclick = redo;
+$("saveBtn").onclick = save;
+$("prevBtn").onclick = () => go(state.idx - 1);
+$("nextBtn").onclick = () => go(state.idx + 1);
+$("skipBtn").onclick = () => { const n = state.set.prompts.findIndex((q) => !state.recorded.has(q.id)); if (n >= 0) go(n); };
+$("list").onclick = (e) => { const d = e.target.closest("[data-i]"); if (d) go(Number(d.dataset.i)); };
+$("devSel").onchange = (e) => openMic(e.target.value).catch((err) => setStatus("Microphone error: " + err.message, "bad"));
+$("setSel").onchange = (e) => loadSet(e.target.value);
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT") return;
+  if (e.code === "Space") { e.preventDefault(); state.recording ? stopRec() : startRec(); }
+  else if (e.key === "p" || e.key === "P") play();
+  else if (e.key === "r" || e.key === "R") redo();
+  else if (e.key === "Enter") { e.preventDefault(); save(); }
+  else if (e.key === "ArrowRight") go(state.idx + 1);
+  else if (e.key === "ArrowLeft") go(state.idx - 1);
+});
+
+async function loadSet(id) {
+  state.set = state.sets.find((s) => s.id === id);
+  const j = await (await fetch(`/api/status?set=${id}`)).json();
+  state.recorded = new Set(j.recorded);
+  const first = state.set.prompts.findIndex((q) => !state.recorded.has(q.id));
+  state.idx = first >= 0 ? first : 0; state.take = null; setStatus(""); render();
+}
+
+(async () => {
+  state.sets = (await (await fetch("/prompts.json")).json()).sets;
+  $("setSel").innerHTML = state.sets.map((s) => `<option value="${s.id}">${s.title} (${s.prompts.length})</option>`).join("");
+  await loadSet(state.sets[0].id);
+  try { await openMic(); } catch (err) { setStatus("Microphone access is needed: allow it in Chrome, then reload. (" + err.message + ")", "bad"); }
+})();
+</script>
+</body>
+</html>

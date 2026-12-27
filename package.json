@@ -1,0 +1,8 @@
+{
+  "name": "copper-summit-35",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "node studio/server.mjs"
+  }
+}

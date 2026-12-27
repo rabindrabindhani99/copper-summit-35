@@ -1,0 +1,10 @@
+# Personal voice data never goes in git (recordings, references, generated clones, datasets, trained models)
+data/
+*.wav
+*.mp3
+*.zip
+*.safetensors
+checkpoints/
+.venv/
+__pycache__/
+.DS_Store
